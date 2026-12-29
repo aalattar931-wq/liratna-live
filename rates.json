@@ -1,1 +1,43 @@
 {"lastUpdated": "2026-12-29 22:30","announcementEnabled": true,"announcementText": "أهلاً بكم في ليرتنا لايف — تُحدَّث أسعار الصرف والذهب لحظياً.","items": [{ "id": "USD", "buy": 11850, "sell": 11950 },{ "id": "EUR", "buy": 12720, "sell": 12840 },{ "id": "TRY", "buy": 332, "sell": 338 },{ "id": "SAR", "buy": 3155, "sell": 3185 },{ "id": "GOLD21", "buy": 912000, "sell": 922000 },{ "id": "GOLD18", "buy": 781000, "sell": 790000 },{ "id": "OUNCE", "buy": 31250000, "sell": 31450000 }]}
+{
+  "lastUpdated": "2026-12-29 22:39",
+  "announcementEnabled": true,
+  "announcementText": "أهلاً بكم في ليرتنا لايف — تُحدَّث أسعار الصرف والذهب لحظياً.",
+  "items": [
+    {
+      "id": "USD",
+      "buy": 141,
+      "sell": 143
+    },
+    {
+      "id": "EUR",
+      "buy": 151,
+      "sell": 153
+    },
+    {
+      "id": "TRY",
+      "buy": 2.7,
+      "sell": 2.8
+    },
+    {
+      "id": "SAR",
+      "buy": 38,
+      "sell": 38
+    },
+    {
+      "id": "GOLD21",
+      "buy": 14450,
+      "sell": 14750
+    },
+    {
+      "id": "GOLD18",
+      "buy": 12300,
+      "sell": 12600
+    },
+    {
+      "id": "OUNCE",
+      "buy": 373650,
+      "sell": 378950
+    }
+  ]
+}
