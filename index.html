@@ -114,19 +114,13 @@
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                 <span id="lastUpdateLabel">آخر تحديث</span>
               </div>
-              <p id="globalTimestamp" class="text-sm font-extrabold ltr-num mt-0.5">--</p>
-              <p id="liveDayDateText" class="text-[10px] text-sky-100/80 mt-0.5">--</p>
+              <p id="lastUpdateValue" class="text-xs font-bold text-white ltr-num mt-0.5">--</p>
             </div>
-            <button onclick="shareOnWhatsApp()" class="shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl shadow-lg flex items-center gap-1.5 transition active:scale-95">
-              <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.31-1.65a11.87 11.87 0 005.75 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42z"/></svg>
+            <button type="button" onclick="shareOnWhatsApp()" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold shadow transition active:scale-95 shrink-0">
               <span id="shareBtnText">مشاركة</span>
             </button>
           </div>
-
-          <!-- Offline Banner -->
-          <div id="offlineBanner" class="hidden mt-3 bg-amber-400/20 border border-amber-300/40 rounded-xl px-3 py-1.5 text-[11px] font-bold text-amber-100 text-center">
-            <span id="offlineBannerText">عرض غير متصل — آخر أسعار محفوظة محلياً</span>
-          </div>
+          <p id="offlineBannerText" class="hidden text-[11px] font-semibold text-amber-200 bg-amber-900/40 rounded-xl px-3 py-1.5 mt-2 text-center"></p>
         </div>
 
         <div class="px-4 space-y-4">
@@ -212,7 +206,7 @@
 
         <div class="pt-2 pb-4 text-center select-none">
           <p class="text-xs font-bold text-slate-400">ليرتنا لايف | Liratna Live</p>
-          <p class="text-[11px] text-slate-400 ltr-num mt-0.5">v1.0.0</p>
+          <p id="secretAdminTrigger" onclick="handleSecretAdminTap()" class="text-[11px] text-slate-400 ltr-num mt-0.5 cursor-pointer">v1.0.0</p>
         </div>
       </section>
     </main>
@@ -306,8 +300,24 @@
         buySellHint: 'شراء / مبيع (SYP)', goldHeading: 'أسعار الذهب', goldHint: 'اضغط لعرض سجل 24 ساعة',
         buy: 'شراء', sell: 'مبيع', fromText: 'من', toText: 'إلى',
         adminInvalid: 'بيانات الدخول غير صحيحة.', toastRefreshed: 'تم تحديث البيانات بنجاح.',
-        disclaimerHtml: '<p>أسعار معلوماتية وإرشادية فقط — مستقلة وغير رسمية.</p>',
-        privacyHtml: '<p>لا يطلب التطبيق إنشاء حسابات أو بيانات شخصية حساسة.</p>'
+        disclaimerHtml: `
+          <div class="space-y-2 leading-relaxed">
+            <p><strong class="text-slate-900 dark:text-slate-100">1. طبيعة المعلومات:</strong> جميع أسعار صرف العملات والذهب المعروضة في تطبيق <strong>«ليرتنا لايف»</strong> هي أسعار <strong>معلوماتية وإرشادية فقط</strong>، وتُجمع لأغراض الاطلاع العام ومقارنة السوق ولا تُعدّ تسعيراً رسمياً أو مُلزماً لأي جهة.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">2. عدم التبعية الرسمية:</strong> تطبيق «ليرتنا لايف» منصة مستقلة تماماً وغير تابعة أو ممثلة لأي مصرف مركزي أو بنك أو مؤسسة مالية أو حكومية أو جمعية صاغة.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">3. مصدر البيانات وآلية الحساب:</strong> يتم عرض أسعار العملات مقابل الدولار استناداً إلى مؤشرات الصرف العالمية المتاحة للعامة، بينما يتم حساب أسعار الليرة السورية والذهب محلياً بشكل تقديري بناءً على متوسطات السوق، وقد تختلف الأسعار الفعلية من منطقة أو صرّاف لآخر.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">4. عدم تقديم مشورة مالية:</strong> لا يُمثّل أي رقم أو مؤشر أو تنبيه داخل التطبيق نصيحة مالية أو استثمارية أو دعوة للشراء أو البيع. يُنصح دائماً بالتحقق من الأسعار من الجهات المعتمدة قبل تنفيذ أي معاملة مالية.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">5. حدود المسؤولية:</strong> لا تتحمل إدارة التطبيق أي مسؤولية قانونية أو مادية عن أي خسائر مباشرة أو غير مباشرة قد تنجم عن الاعتماد على البيانات المعروضة أو عن أي تأخير أو انقطاع مؤقت في تحديث الأسعار.</p>
+          </div>
+        `,
+        privacyHtml: `
+          <div class="space-y-2 leading-relaxed">
+            <p><strong class="text-slate-900 dark:text-slate-100">1. عدم جمع بيانات شخصية:</strong> لا يطلب تطبيق <strong>«ليرتنا لايف»</strong> من المستخدمين إنشاء حسابات، ولا يقوم بجمع أو طلب أي معلومات شخصية حساسة مثل الاسم أو رقم الهاتف أو البريد الإلكتروني أو الهوية أو الموقع الجغرافي الدقيق.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">2. التخزين المحلي على جهازك:</strong> يستخدم التطبيق التخزين المحلي (Local Storage) داخل جهازك فقط لحفظ تفضيلاتك (مثل اللغة، الوضع الليلي، إعدادات الإشعارات، وآخر أسعار تم تحميلها لتصفحها بدون إنترنت)، ولا يتم إرسال هذه التفضيلات لأي خادم خارجي.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">3. الاتصال بخدمات خارجية:</strong> قد يتصل التطبيق بمصادر أسعار صرف عالمية عامة عبر الإنترنت لجلب القيم المرجعية المحدّثة للعملات دون إرسال أي بيانات تعريفية عنك أو عن جهازك.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">4. مشاركة البيانات:</strong> نحن لا نبيع ولا نشارك ولا نؤجر أي بيانات خاصة بالمستخدمين مع أي طرف ثالث لأغراض إعلانية أو تسويقية. ميزة «مشاركة عبر واتساب» تعمل فقط عند ضغطك عليها يدوياً وبموافقتك.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">5. التعديلات على السياسة:</strong> قد يتم تحديث سياسة الخصوصية هذه مستقبلاً عند إضافة ميزات جديدة للتطبيق، وسيتم نشر أي تعديل مباشرة داخل هذه الصفحة.</p>
+          </div>
+        `
       },
       en: {
         appName: 'Liratna Live', appSubtitle: 'FX & Gold Monitor', langBtn: 'عربي', lastUpdate: 'Last Update',
@@ -316,8 +326,24 @@
         buySellHint: 'Buy / Sell (SYP)', goldHeading: 'Gold Prices', goldHint: 'Tap for 24h history',
         buy: 'Buy', sell: 'Sell', fromText: 'From', toText: 'To',
         adminInvalid: 'Invalid credentials.', toastRefreshed: 'Data refreshed.',
-        disclaimerHtml: '<p>Informational & indicative rates only.</p>',
-        privacyHtml: '<p>No personal data required.</p>'
+        disclaimerHtml: `
+          <div class="space-y-2 leading-relaxed">
+            <p><strong class="text-slate-900 dark:text-slate-100">1. Nature of Information:</strong> All currency and gold rates shown in <strong>Liratna Live</strong> are strictly <strong>informational and indicative</strong>, compiled for general reference and market comparison only, and are not official or binding quotes.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">2. Independent Platform:</strong> Liratna Live is completely independent and is not affiliated with, endorsed by, or representing any central bank, financial institution, government agency, or goldsmith syndicate.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">3. Data Sources & Calculations:</strong> Foreign exchange cross-rates reference publicly available global FX feeds, while local SYP and gold estimates are calculated based on market averages and may vary by location or dealer.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">4. Not Financial Advice:</strong> Nothing in this app constitutes financial or investment advice, nor a recommendation to buy or sell. Always verify rates with authorized entities before executing any transaction.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">5. Limitation of Liability:</strong> The app operators assume no legal or financial liability for any direct or indirect losses resulting from reliance on displayed data or temporary delays/interruptions in rate updates.</p>
+          </div>
+        `,
+        privacyHtml: `
+          <div class="space-y-2 leading-relaxed">
+            <p><strong class="text-slate-900 dark:text-slate-100">1. No Personal Data Collection:</strong> <strong>Liratna Live</strong> does not require account registration and does not collect or request sensitive personal data such as your name, phone number, email, ID, or precise location.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">2. Local Storage:</strong> The app uses your device's Local Storage solely to save preferences (language, dark mode, notification toggle, and the latest cached rates for offline viewing). None of this data is transmitted to external servers.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">3. External Requests:</strong> The app may fetch publicly available global exchange rates over the internet to update reference prices without sending any personal or device-identifying information.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">4. No Third-Party Sharing:</strong> We do not sell, rent, or share user data with third parties for advertising or marketing. The WhatsApp share feature only triggers when you manually tap it.</p>
+            <p><strong class="text-slate-900 dark:text-slate-100">5. Policy Updates:</strong> This Privacy Policy may be updated when new features are introduced, with any changes published directly inside this section.</p>
+          </div>
+        `
       }
     };
 
@@ -386,92 +412,292 @@
       });
     }
 
-    function updateLiveDate() {
-      const n = new Date();
-      document.getElementById('liveDayDateText').textContent = n.toLocaleDateString(lang === 'ar' ? 'ar-SY-u-nu-latn' : 'en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+    function renderAllRates() {
+      const t = i18n[lang];
+      const getItemLogo = (item) => {
+        if (item.id === 'GOLD21') {
+          return `<div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-700/60 flex items-center justify-center shrink-0 shadow-sm">
+            <svg viewBox="0 0 64 64" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g21Top" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef08a"/><stop offset="45%" stop-color="#facc15"/><stop offset="100%" stop-color="#ca8a04"/>
+                </linearGradient>
+                <linearGradient id="g21Side" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#eab308"/><stop offset="100%" stop-color="#854d0e"/>
+                </linearGradient>
+              </defs>
+              <path d="M10 42 L20 24 L48 24 L54 42 Z" fill="url(#g21Side)" stroke="#713f12" stroke-width="1"/>
+              <path d="M14 38 L22 21 L44 21 L50 38 Z" fill="url(#g21Top)" stroke="#fef9c3" stroke-width="0.8"/>
+              <path d="M10 42 L54 42 L50 48 L14 48 Z" fill="#a16207"/>
+              <path d="M22 21 L44 21 L41 25 L25 25 Z" fill="#fef9c3" opacity="0.65"/>
+              <text x="32" y="34" text-anchor="middle" fill="#713f12" font-family="Inter, sans-serif" font-weight="800" font-size="11">21K</text>
+            </svg>
+          </div>`;
+        }
+        if (item.id === 'GOLD18') {
+          return `<div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-700/60 flex items-center justify-center shrink-0 shadow-sm">
+            <svg viewBox="0 0 64 64" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <linearGradient id="g18Top" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#fef9c3"/><stop offset="50%" stop-color="#eab308"/><stop offset="100%" stop-color="#a16207"/>
+                </linearGradient>
+                <linearGradient id="g18Side" x1="0%" y1="0%" x2="0%" y2="100%">
+                  <stop offset="0%" stop-color="#d97706"/><stop offset="100%" stop-color="#78350f"/>
+                </linearGradient>
+              </defs>
+              <path d="M12 43 L21 26 L47 26 L52 43 Z" fill="url(#g18Side)" stroke="#78350f" stroke-width="1"/>
+              <path d="M16 39 L23 23 L43 23 L48 39 Z" fill="url(#g18Top)" stroke="#fef9c3" stroke-width="0.8"/>
+              <path d="M12 43 L52 43 L48 48 L16 48 Z" fill="#92400e"/>
+              <path d="M23 23 L43 23 L40 27 L26 27 Z" fill="#ffffff" opacity="0.5"/>
+              <text x="32" y="35" text-anchor="middle" fill="#78350f" font-family="Inter, sans-serif" font-weight="800" font-size="11">18K</text>
+            </svg>
+          </div>`;
+        }
+        if (item.id === 'OUNCE') {
+          return `<div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/50 border border-amber-200/80 dark:border-amber-700/60 flex items-center justify-center shrink-0 shadow-sm">
+            <svg viewBox="0 0 64 64" class="w-8 h-8" xmlns="http://www.w3.org/2000/svg">
+              <defs>
+                <radialGradient id="coinGold" cx="35%" cy="30%" r="70%">
+                  <stop offset="0%" stop-color="#fef9c3"/><stop offset="45%" stop-color="#facc15"/><stop offset="85%" stop-color="#ca8a04"/><stop offset="100%" stop-color="#854d0e"/>
+                </radialGradient>
+              </defs>
+              <circle cx="32" cy="34" r="22" fill="#854d0e"/>
+              <circle cx="32" cy="31" r="22" fill="url(#coinGold)" stroke="#fef08a" stroke-width="1.5"/>
+              <circle cx="32" cy="31" r="17.5" fill="none" stroke="#a16207" stroke-width="1.2" stroke-dasharray="2.5 1.5"/>
+              <text x="32" y="30" text-anchor="middle" fill="#713f12" font-family="Inter, sans-serif" font-weight="900" font-size="9.5">999.9</text>
+              <text x="32" y="40" text-anchor="middle" fill="#713f12" font-family="Inter, sans-serif" font-weight="800" font-size="8">1 OZ</text>
+            </svg>
+          </div>`;
+        }
+        return `<span class="text-2xl shrink-0">${item.flag}</span>`;
+      };
+      const renderCard = (item) => {
+        const diff = item.sell - (item.prevSell || item.sell);
+        const arrow = diff > 0 ? '▲' : diff < 0 ? '▼' : '•';
+        const color = diff > 0 ? 'text-emerald-600 dark:text-emerald-400' : diff < 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400';
+        return `<div onclick="openHistoryModal('${item.id}')" class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3.5 flex items-center justify-between gap-3 cursor-pointer active:scale-[0.99] transition shadow-sm">
+          <div class="flex items-center gap-3 min-w-0">
+            ${getItemLogo(item)}
+            <div class="min-w-0">
+              <p class="text-sm font-extrabold truncate">${lang === 'ar' ? item.nameAr : item.nameEn}</p>
+              <p class="text-[11px] text-slate-400 ltr-num">${item.code} <span class="${color} font-bold">${arrow}</span></p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 shrink-0 text-center">
+            <div><p class="text-[10px] text-slate-400">${t.buy}</p><p class="text-xs font-extrabold ltr-num">${fmtNum(item.buy)}</p></div>
+            <div><p class="text-[10px] text-brand-700 dark:text-sky-400">${t.sell}</p><p class="text-xs font-extrabold text-brand-700 dark:text-sky-400 ltr-num">${fmtNum(item.sell)}</p></div>
+          </div>
+        </div>`;
+      };
+      const curList = document.getElementById('currenciesList');
+      const goldList = document.getElementById('goldList');
+      if (curList) curList.innerHTML = appData.items.filter(x => x.type === 'currency').map(renderCard).join('');
+      if (goldList) goldList.innerHTML = appData.items.filter(x => x.type === 'gold').map(renderCard).join('');
+      updateLiveDate();
     }
 
     function renderAnnouncement() {
-      const bar = document.getElementById('announcementBar'), el = document.getElementById('announcementText');
-      if (appData.announcementEnabled && appData.announcementText) { el.textContent = appData.announcementText; bar.classList.remove('hidden'); }
-      else bar.classList.add('hidden');
+      const bar = document.getElementById('announcementBar');
+      const txt = document.getElementById('announcementText');
+      if (!bar || !txt) return;
+      bar.classList.toggle('hidden', !appData.announcementEnabled || !appData.announcementText);
+      txt.textContent = appData.announcementText || '';
     }
 
-    function toggleAccordion(p, c) { document.getElementById(p).classList.toggle('hidden'); }
-
-    function renderAllRates() {
-      const t = i18n[lang];
-      document.getElementById('globalTimestamp').textContent = appData.lastUpdated;
-      const cl = document.getElementById('currenciesList'), gl = document.getElementById('goldList');
-      cl.innerHTML = ''; gl.innerHTML = '';
-      appData.items.forEach(item => {
-        const pct = item.prevSell ? ((item.sell - item.prevSell) / item.prevSell) * 100 : 0;
-        const btn = document.createElement('button');
-        btn.className = 'w-full text-start bg-white dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl p-3.5 shadow-sm flex items-center justify-between active:scale-[0.99] transition';
-        btn.onclick = () => openHistoryModal(item.id);
-        btn.innerHTML = `
-          <div class="flex items-center gap-3">
-            <span class="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-900 flex items-center justify-center text-2xl">${item.flag}</span>
-            <div>
-              <p class="text-sm font-bold">${lang === 'ar' ? item.nameAr : item.nameEn}</p>
-              <span class="text-[10px] font-bold ltr-num ${pct >= 0 ? 'text-emerald-600' : 'text-red-500'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}%</span>
-            </div>
-          </div>
-          <div class="flex items-center gap-4">
-            <div class="text-center"><p class="text-[10px] text-slate-400 font-semibold">${t.buy}</p><p class="text-sm font-extrabold ltr-num">${fmtNum(item.buy)}</p></div>
-            <div class="text-center"><p class="text-[10px] text-brand-600 dark:text-sky-400 font-semibold">${t.sell}</p><p class="text-sm font-extrabold text-brand-800 dark:text-sky-400 ltr-num">${fmtNum(item.sell)}</p></div>
-          </div>`;
-        (item.type === 'gold' ? gl : cl).appendChild(btn);
-      });
+    function updateLiveDate() {
+      const el = document.getElementById('lastUpdateValue');
+      if (el) el.textContent = appData.lastUpdated || formatNow();
     }
 
-    function openHistoryModal(id) {
-      const item = appData.items.find(x => x.id === id); if (!item) return;
-      document.getElementById('histModalTitle').textContent = `${item.flag} ${lang === 'ar' ? item.nameAr : item.nameEn}`;
-      document.getElementById('histListContainer').innerHTML = [...(item.history||[])].reverse().map(h =>
-        `<div class="flex justify-between bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl text-xs"><span class="ltr-num">${h.time}</span><span class="ltr-num font-bold">${fmtNum(h.buy)} / ${fmtNum(h.sell)}</span></div>`
-      ).join('');
-      document.getElementById('historyModal').classList.remove('hidden');
+    function setConverterMode(mode) {
+      convMode = mode;
+      const sellBtn = document.getElementById('convSellBtn');
+      const buyBtn = document.getElementById('convBuyBtn');
+      if (sellBtn && buyBtn) {
+        sellBtn.className = mode === 'sell' ? 'px-3 py-1 rounded-lg bg-brand-700 text-white' : 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+        buyBtn.className = mode === 'buy' ? 'px-3 py-1 rounded-lg bg-brand-700 text-white' : 'px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300';
+      }
+      updateConverter();
     }
-    function closeHistoryModal() { document.getElementById('historyModal').classList.add('hidden'); }
-    function openLogoModal() { document.getElementById('logoModal').classList.remove('hidden'); }
-    function closeLogoModal() { document.getElementById('logoModal').classList.add('hidden'); }
 
-    function populateConverterSelect() {
-      const s = document.getElementById('convItemSelect'), prev = s.value || 'USD';
-      s.innerHTML = appData.items.map(i => `<option value="${i.id}">${i.flag} ${lang === 'ar' ? i.nameAr : i.nameEn}</option>`).join('');
-      s.value = prev;
+    function swapConverterDirection() {
+      convToSYP = !convToSYP;
+      updateConverter();
     }
-    function setConverterMode(m) { convMode = m; updateConverter(); }
-    function swapConverterDirection() { convToSYP = !convToSYP; updateConverter(); }
+
     function updateConverter() {
-      const item = appData.items.find(x => x.id === document.getElementById('convItemSelect').value);
-      const amt = parseFloat(document.getElementById('convAmountInput').value) || 0; if (!item) return;
+      const sel = document.getElementById('convItemSelect');
+      const amtInput = document.getElementById('convAmountInput');
+      const dirText = document.getElementById('convDirectionText');
+      const resVal = document.getElementById('convResultValue');
+      const rateText = document.getElementById('convRateUsedText');
+      if (!sel || !amtInput || !dirText || !resVal || !rateText) return;
+      const item = appData.items.find(x => x.id === sel.value) || appData.items[0];
+      if (!item) return;
+      const amount = parseFloat(amtInput.value) || 0;
       const rate = convMode === 'sell' ? item.sell : item.buy;
-      const res = convToSYP ? amt * rate : (rate > 0 ? amt / rate : 0);
-      document.getElementById('convDirectionText').textContent = convToSYP ? `${i18n[lang].fromText} ${item.code} ${i18n[lang].toText} SYP` : `${i18n[lang].fromText} SYP ${i18n[lang].toText} ${item.code}`;
-      document.getElementById('convResultValue').textContent = convToSYP ? `${fmtNum(res)} SYP` : `${fmtNum(res)} ${item.code}`;
-      document.getElementById('convRateUsedText').textContent = `1 ${item.code} = ${fmtNum(rate)} SYP`;
+      const t = i18n[lang];
+      if (convToSYP) {
+        dirText.textContent = `${t.fromText} ${item.code} ${t.toText} SYP`;
+        resVal.textContent = `${fmtNum(amount * rate)} SYP`;
+      } else {
+        dirText.textContent = `${t.fromText} SYP ${t.toText} ${item.code}`;
+        resVal.textContent = `${fmtNum(rate ? amount / rate : 0)} ${item.code}`;
+      }
+      rateText.textContent = `1 ${item.code} = ${fmtNum(rate)} SYP (${convMode === 'sell' ? t.sell : t.buy})`;
     }
 
-    function toggleNotifications() { notificationsEnabled = document.getElementById('notifToggle').checked; localStorage.setItem('liratna_notif', String(notificationsEnabled)); }
+    function toggleAccordion(panelId, chevronId) {
+      const panel = document.getElementById(panelId);
+      const chevron = document.getElementById(chevronId);
+      if (panel) panel.classList.toggle('hidden');
+      if (chevron) chevron.textContent = panel && panel.classList.contains('hidden') ? '⌄' : '⌃';
+    }
+
+    function toggleNotifications() {
+      notificationsEnabled = document.getElementById('notifToggle').checked;
+      localStorage.setItem('liratna_notif', String(notificationsEnabled));
+      if (notificationsEnabled && 'Notification' in window && Notification.permission === 'default') {
+        Notification.requestPermission().then(() => updateNotificationStatus());
+      } else {
+        updateNotificationStatus();
+      }
+      if (notificationsEnabled) {
+        showToast(i18n[lang].appName, lang === 'ar' ? 'تم تفعيل الإشعارات بنجاح.' : 'Notifications enabled.');
+      }
+    }
+
+    function updateNotificationStatus() {
+      const el = document.getElementById('notifStatusText');
+      if (!el) return;
+      if (!notificationsEnabled) {
+        el.textContent = lang === 'ar' ? 'الإشعارات متوقفة' : 'Notifications disabled';
+        return;
+      }
+      if (!('Notification' in window)) {
+        el.textContent = lang === 'ar' ? 'إشعارات داخل التطبيق فقط' : 'In-app alerts only';
+        return;
+      }
+      if (Notification.permission === 'granted') {
+        el.textContent = lang === 'ar' ? '✅ الإشعارات مفعّلة على الجهاز' : '✅ Device notifications active';
+      } else if (Notification.permission === 'denied') {
+        el.textContent = lang === 'ar' ? '⚠️ الإذن مرفوض من إعدادات الهاتف' : '⚠️ Permission denied in settings';
+      } else {
+        el.textContent = lang === 'ar' ? 'اضغط لاختبار أو تفعيل الإذن' : 'Tap to test or allow permission';
+      }
+    }
+
+    async function sendSystemNotification(title, body) {
+      if (!notificationsEnabled) return;
+      // Always show in-app toast immediately
+      showToast(title, body);
+      // Try native browser/mobile notification if permitted
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try {
+          if ('serviceWorker' in navigator) {
+            const reg = await navigator.serviceWorker.ready;
+            if (reg && reg.showNotification) {
+              await reg.showNotification(title, {
+                body: body,
+                vibrate: [200, 100, 200],
+                tag: 'liratna-rate-update',
+                renotify: true
+              });
+              return;
+            }
+          }
+          new Notification(title, { body: body });
+        } catch (e) {}
+      }
+    }
+
+    async function testNotification() {
+      if (!notificationsEnabled) {
+        document.getElementById('notifToggle').checked = true;
+        notificationsEnabled = true;
+        localStorage.setItem('liratna_notif', 'true');
+      }
+      if ('Notification' in window && Notification.permission === 'default') {
+        try { await Notification.requestPermission(); } catch (e) {}
+      }
+      updateNotificationStatus();
+      const usd = appData.items.find(x => x.id === 'USD');
+      const body = usd
+        ? (lang === 'ar' ? `سعر الدولار الآن: شراء ${fmtNum(usd.buy)} / مبيع ${fmtNum(usd.sell)}` : `USD now: Buy ${fmtNum(usd.buy)} / Sell ${fmtNum(usd.sell)}`)
+        : (lang === 'ar' ? 'الإشعارات تعمل بنجاح على جهازك!' : 'Notifications are working!');
+      sendSystemNotification(i18n[lang].appName, body);
+    }
+
     function showToast(title, msg) {
       document.getElementById('toastTitle').textContent = title;
       document.getElementById('toastMessage').textContent = msg;
       document.getElementById('toastBanner').classList.remove('hidden');
       clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000);
     }
-    function hideToast() { document.getElementById('toastBanner').classList.add('hidden'); }
+    function hideToast() {
+      document.getElementById('toastBanner').classList.add('hidden');
+    }
+    function populateConverterSelect() {
+      const sel = document.getElementById('convItemSelect');
+      if (!sel) return;
+      const currentVal = sel.value;
+      sel.innerHTML = appData.items.map(item =>
+        `<option value="${item.id}">${item.flag} ${lang === 'ar' ? item.nameAr : item.nameEn} (${item.code})</option>`
+      ).join('');
+      if (currentVal && appData.items.some(x => x.id === currentVal)) {
+        sel.value = currentVal;
+      }
+    }
+    function openLogoModal() { document.getElementById('logoModal').classList.remove('hidden'); }
+    function closeLogoModal() { document.getElementById('logoModal').classList.add('hidden'); }
+    function openHistoryModal(id) {
+      const item = appData.items.find(x => x.id === id);
+      if (!item) return;
+      const t = i18n[lang];
+      document.getElementById('histModalTitle').textContent = `${item.flag} ${lang === 'ar' ? item.nameAr : item.nameEn}`;
+      document.getElementById('histModalSubtitle').textContent = t.goldHint;
+      document.getElementById('histListContainer').innerHTML = (item.history || []).slice().reverse().map(h =>
+        `<div class="bg-slate-50 dark:bg-slate-800 rounded-xl p-2.5 flex items-center justify-between text-xs">
+          <span class="font-bold text-slate-500 ltr-num">${h.time}</span>
+          <div class="flex gap-4">
+            <span>${t.buy}: <strong class="ltr-num">${fmtNum(h.buy)}</strong></span>
+            <span class="text-brand-700 dark:text-sky-400">${t.sell}: <strong class="ltr-num">${fmtNum(h.sell)}</strong></span>
+          </div>
+        </div>`
+      ).join('');
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+    function closeHistoryModal() { document.getElementById('historyModal').classList.add('hidden'); }
     function refreshRates() {
-      const ic = document.getElementById('refreshIcon'); ic.classList.add('animate-spin');
-      setTimeout(() => { ic.classList.remove('animate-spin'); showToast(i18n[lang].appName, i18n[lang].toastRefreshed); }, 600);
+      const icon = document.getElementById('refreshIcon');
+      if (icon) {
+        icon.classList.add('rotate-180');
+        setTimeout(() => icon.classList.remove('rotate-180'), 500);
+      }
+      renderAllRates();
+      updateConverter();
+      showToast(i18n[lang].appName, i18n[lang].toastRefreshed);
     }
     function shareOnWhatsApp() {
-      const text = `📊 نشرة ليرتنا لايف (${appData.lastUpdated})\n` + appData.items.map(i => `${i.flag} ${i.nameAr}: ${fmtNum(i.buy)} / ${fmtNum(i.sell)}`).join('\n');
+      const t = i18n[lang];
+      const lines = appData.items.slice(0, 5).map(i =>
+        `${i.flag} ${lang === 'ar' ? i.nameAr : i.nameEn}: ${t.buy} ${fmtNum(i.buy)} / ${t.sell} ${fmtNum(i.sell)}`
+      ).join('\n');
+      const text = `*${t.appName}* (${appData.lastUpdated})\n\n${lines}\n\n${t.shortDisclaimer}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
-
-    // Open admin login only via private URL parameter (?admin=1)
+    // Open admin login only via private URL parameter (?admin=1) OR 5 quick taps on version number (v1.0.0)
+    let adminTapCount = 0;
+    let adminTapTimer = null;
+    function handleSecretAdminTap() {
+      adminTapCount++;
+      clearTimeout(adminTapTimer);
+      adminTapTimer = setTimeout(() => { adminTapCount = 0; }, 2000);
+      if (adminTapCount >= 5) {
+        adminTapCount = 0;
+        document.getElementById('adminLoginModal').classList.remove('hidden');
+      }
+    }
     function checkPrivateAdminUrl() {
       const params = new URLSearchParams(window.location.search);
       if (params.get('admin') === '1') {
@@ -553,11 +779,13 @@
         if (!isNaN(nb) && !isNaN(ns)) { i.prevSell = i.sell; i.buy = nb; i.sell = ns; i.history.push({ time: now.slice(-5), buy: nb, sell: ns }); }
       });
       appData.lastUpdated = now; persistData(); renderAllRates(); renderAnnouncement(); updateConverter(); closeAdminPanel();
+      sendSystemNotification(i18n[lang].appName, lang === 'ar' ? 'تم تحديث أسعار الصرف والذهب الآن!' : 'Exchange & gold rates have been updated!');
     }
     function resetDemoData() { appData = createDefaultData(); persistData(); renderAllRates(); updateConverter(); openAdminPanel(); }
 
     window.addEventListener('DOMContentLoaded', () => {
-      applyTheme(); applyLanguage(); checkPrivateAdminUrl();
+      applyTheme(); applyLanguage(); checkPrivateAdminUrl(); updateNotificationStatus();
+      document.getElementById('notifToggle').checked = notificationsEnabled;
       if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
     });
   </script>
