@@ -1,0 +1,26 @@
+{
+  "name": "ιο©Άλ ιοε | Liratna Live",
+  "short_name": "ιο©Άλ ιοε",
+  "description": "κ›¬© «γ© ι­©ε νι¨μ  ι¥βορ",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f172a",
+  "theme_color": "#1d4ed8",
+  "lang": "ar",
+  "dir": "rtl",
+  "icons": [
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='42' fill='%231d4ed8'/><circle cx='96' cy='96' r='74' fill='none' stroke='%23fde68a' stroke-width='5'/><text x='96' y='112' text-anchor='middle' fill='%23ffffff' font-family='Cairo, Arial, sans-serif' font-weight='bold' font-size='52'>ιο©Άλ</text></svg>",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='112' fill='%231d4ed8'/><circle cx='256' cy='256' r='198' fill='none' stroke='%23fde68a' stroke-width='12'/><text x='256' y='298' text-anchor='middle' fill='%23ffffff' font-family='Cairo, Arial, sans-serif' font-weight='bold' font-size='140'>ιο©Άλ</text></svg>",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

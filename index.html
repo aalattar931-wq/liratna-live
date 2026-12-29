@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ليرتنا لايف | Liratna Live</title>
+  <!-- PWA Manifest & Theme Color -->
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cairo & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,700;1,700&family=Cairo:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            arabic: ['Cairo', 'sans-serif'],
+            calligraphy: ['Amiri', 'serif'],
+            latin: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff', 100: '#dbeafe', 200: '#bfdbfe', 300: '#93c5fd',
+              400: '#60a5fa', 500: '#3b82f6', 600: '#2563eb', 700: '#1d4ed8',
+              800: '#1e40af', 900: '#1e3a8a', 950: '#172554',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Cairo', 'Inter', sans-serif; -webkit-tap-highlight-color: transparent; }
+    .ltr-num { direction: ltr; unicode-bidi: isolate; font-family: 'Inter', 'Cairo', sans-serif; font-variant-numeric: tabular-nums; }
+    .hide-scrollbar::-webkit-scrollbar { display: none; }
+    .hide-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    @keyframes slideDown { from { transform: translate(-50%, -120%); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
+    .toast-enter { animation: slideDown 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .sheet-enter { animation: sheetUp 0.28s cubic-bezier(0.2, 0, 0, 1) forwards; }
+    @keyframes marqueeRtl { 0% { transform: translateX(-100%); } 100% { transform: translateX(100%); } }
+    .ticker-text { display: inline-block; white-space: nowrap; animation: marqueeRtl 18s linear infinite; }
+    .ticker-wrap:hover .ticker-text { animation-play-state: paused; }
+    @media (min-width: 640px) {
+      .android-device-frame {
+        border: 10px solid #1e293b; border-radius: 44px;
+        box-shadow: 0 30px 70px -15px rgba(15, 23, 42, 0.38), 0 0 0 1px rgba(148, 163, 184, 0.25);
+        height: min(860px, 92vh); min-height: 680px;
+      }
+      .dark .android-device-frame {
+        border-color: #020617;
+        box-shadow: 0 30px 80px -15px rgba(0, 0, 0, 0.78), 0 0 0 1px rgba(56, 189, 248, 0.16);
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient-to-br from-slate-200 via-sky-50 to-slate-200 dark:from-slate-950 dark:via-slate-900 dark:to-slate-950 text-slate-900 dark:text-slate-100 min-h-screen transition-colors duration-300 flex items-center justify-center sm:p-6">
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] hidden w-[92%] max-w-[380px]">
+    <div class="toast-enter bg-slate-900/95 dark:bg-slate-800/95 backdrop-blur-md text-white rounded-3xl shadow-2xl border border-white/15 p-3.5 flex items-center gap-3">
+      <div class="w-10 h-10 rounded-2xl bg-brand-600/90 flex items-center justify-center shrink-0">
+        <svg class="w-5 h-5 text-sky-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg>
+      </div>
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center justify-between gap-2">
+          <p id="toastTitle" class="text-[11px] font-bold text-sky-300 truncate"></p>
+          <span class="text-[10px] text-slate-400 ltr-num shrink-0">now</span>
+        </div>
+        <p id="toastMessage" class="text-xs font-medium text-slate-100 mt-0.5 line-clamp-2"></p>
+      </div>
+      <button onclick="hideToast()" class="p-1.5 rounded-xl hover:bg-white/10 transition shrink-0" aria-label="Dismiss">
+        <svg class="w-4 h-4 text-slate-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Android Frame -->
+  <div class="android-device-frame w-full max-w-[420px] min-h-screen sm:min-h-0 bg-white dark:bg-slate-900 flex flex-col relative overflow-hidden">
+    <!-- Status Bar -->
+    <div id="androidStatusBar" class="shrink-0 h-8 bg-white dark:bg-slate-900 px-5 flex items-center justify-between text-[11px] font-bold text-slate-800 dark:text-slate-100 select-none relative z-40 transition-colors duration-300">
+      <span id="statusBarClock" class="ltr-num tracking-tight">21:44</span>
+      <div class="hidden sm:block w-3.5 h-3.5 rounded-full bg-slate-900 dark:bg-black ring-2 ring-slate-700/60 absolute left-1/2 -translate-x-1/2 top-2"></div>
+      <div class="flex items-center gap-1.5 ltr-num">
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9zm-2.8-2.8l1.4 1.4C5.3 9.3 8.5 8 12 8s6.7 1.3 9.1 3.5l1.4-1.4C19.7 7.5 16 6 12 6s-7.7 1.5-10.5 4.1z"/></svg>
+        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M2 22h20V2L2 22z"/></svg>
+        <div class="flex items-center gap-0.5"><div class="w-5 h-2.5 rounded-[3px] border border-current p-[1px] flex items-center"><div class="h-full w-4/5 bg-current rounded-[1px]"></div></div><div class="w-[2px] h-1 bg-current rounded-r-sm"></div></div>
+      </div>
+    </div>
+
+    <!-- Header -->
+    <header class="shrink-0 z-30 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 px-4 py-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <button type="button" onclick="openLogoModal()" class="flex items-center gap-2.5 text-start focus:outline-none group active:scale-[0.98] transition" aria-label="عرض الشعار">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-brand-600 via-brand-700 to-brand-950 dark:from-sky-400 dark:via-brand-600 dark:to-brand-900 shadow-lg shadow-brand-700/30 ring-1 ring-white/25 flex items-center justify-center shrink-0 relative overflow-hidden">
+            <svg viewBox="0 0 120 120" class="w-9 h-9 relative z-10"><circle cx="60" cy="60" r="46" fill="none" stroke="#fde68a" stroke-width="3"/><text x="60" y="70" text-anchor="middle" fill="#FFFFFF" font-family="Amiri, Cairo, serif" font-weight="700" font-size="33">ليرتنا</text></svg>
+          </div>
+          <div>
+            <h1 id="appNameTitle" class="text-sm font-extrabold leading-tight text-brand-900 dark:text-sky-400">ليرتنا لايف</h1>
+            <p id="appSubtitle" class="text-[10px] font-semibold text-slate-500 dark:text-slate-400">مؤشر الصرف والذهب</p>
+          </div>
+        </button>
+        <div class="flex items-center gap-1.5">
+          <button id="refreshBtn" onclick="refreshRates()" class="p-2 rounded-xl bg-brand-50 dark:bg-brand-950/60 hover:bg-brand-100 text-brand-700 dark:text-sky-400 transition active:scale-95" aria-label="Refresh rates">
+            <svg id="refreshIcon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          </button>
+          <button onclick="shareOnWhatsApp()" class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 transition active:scale-95" aria-label="Share on WhatsApp">
+            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M20.52 3.48A11.86 11.86 0 0012.06 0C5.49 0 .14 5.35.14 11.92c0 2.1.55 4.15 1.59 5.96L0 24l6.31-1.65a11.87 11.87 0 005.75 1.47h.01c6.57 0 11.92-5.35 11.92-11.92 0-3.18-1.24-6.17-3.47-8.42z"/></svg>
+          </button>
+          <button id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-bold text-slate-700 dark:text-slate-200 transition active:scale-95">EN</button>
+          <button id="themeToggleBtn" onclick="toggleTheme()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-amber-300 transition active:scale-95" aria-label="Toggle theme">
+            <svg class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+            <svg class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Offline Banner -->
+    <div id="offlineBanner" class="hidden bg-amber-50 dark:bg-amber-950/60 border-b border-amber-200 dark:border-amber-800 px-4 py-2 text-xs text-amber-800 dark:text-amber-200">
+      <span id="offlineBannerText">عرض غير متصل — آخر أسعار محفوظة محلياً</span>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <main class="flex-1 overflow-y-auto hide-scrollbar pb-6 px-4 pt-3.5">
+      <section id="tabRates" class="space-y-3.5">
+        <div class="flex items-center justify-between gap-2 bg-slate-100/90 dark:bg-slate-800/80 border border-slate-200/80 dark:border-slate-700/80 rounded-2xl px-3.5 py-2 text-[11px] font-bold text-slate-700 dark:text-slate-200">
+          <span id="liveDayDateText" class="truncate">--</span>
+          <span id="liveTimeText" class="text-brand-700 dark:text-sky-400 ltr-num shrink-0">--:--:--</span>
+        </div>
+
+        <div id="announcementBar" class="ticker-wrap bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800/70 rounded-2xl px-3 py-2 flex items-center gap-2 overflow-hidden">
+          <span class="shrink-0 w-6 h-6 rounded-lg bg-amber-500 text-white flex items-center justify-center text-xs">📢</span>
+          <div class="flex-1 overflow-hidden"><span id="announcementText" class="ticker-text text-xs font-bold text-amber-900 dark:text-amber-200"></span></div>
+        </div>
+
+        <div class="bg-gradient-to-br from-brand-700 via-brand-800 to-brand-900 text-white rounded-3xl p-4 shadow-lg border border-white/10">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5 text-sky-200 text-xs font-medium mb-1">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span id="lastUpdateLabel">آخر تحديث</span>
+              </div>
+              <p id="globalTimestamp" class="text-sm font-bold ltr-num">--</p>
+              <p id="shortDisclaimerBanner" class="text-[11px] text-sky-100/80 mt-1.5">أسعار معلوماتية وإرشادية فقط — غير رسمية.</p>
+            </div>
+            <button onclick="shareOnWhatsApp()" class="shrink-0 bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-2xl shadow-md transition">
+              <span id="shareBtnText">مشاركة</span>
+            </button>
+          </div>
+          <div class="mt-3 pt-3 border-t border-white/15 flex items-center justify-between text-[11px]">
+            <span id="pairLabel" class="text-sky-200 font-medium">مقابل الليرة السورية (SYP)</span>
+            <label class="flex items-center gap-1.5 cursor-pointer select-none">
+              <span id="offlineSimLabel" class="text-sky-100">محاكاة بدون نت</span>
+              <input id="offlineSimToggle" type="checkbox" onchange="toggleOfflineSimulation()" class="sr-only peer" />
+              <div class="w-8 h-4.5 bg-white/25 rounded-full peer peer-checked:bg-amber-400 relative transition">
+                <div class="w-3.5 h-3.5 bg-white rounded-full absolute top-0.5 start-0.5 transition peer-checked:translate-x-3.5 rtl:peer-checked:-translate-x-3.5"></div>
+              </div>
+            </label>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2.5 px-1">
+            <h2 id="currenciesHeading" class="text-sm font-extrabold text-slate-800 dark:text-slate-100"><span>العملات الأجنبية</span></h2>
+            <span id="buySellHeaderHint" class="text-[11px] font-semibold text-slate-500 dark:text-slate-400">شراء / مبيع (SYP)</span>
+          </div>
+          <div id="currenciesList" class="space-y-2.5"></div>
+        </div>
+      </section>
+
+      <section id="tabGold" class="hidden space-y-4">
+        <div class="bg-gradient-to-br from-amber-500 via-amber-600 to-yellow-700 text-white rounded-3xl p-4 shadow-lg">
+          <h2 id="goldHeading" class="text-base font-extrabold"><span>أسعار الذهب</span></h2>
+          <p id="goldHeaderHint" class="text-xs text-amber-100 mt-1">اضغط لعرض سجل 24 ساعة</p>
+        </div>
+        <div id="goldList" class="space-y-2.5"></div>
+      </section>
+
+      <section id="tabTools" class="hidden space-y-4">
+        <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-4 shadow-sm space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 id="converterTitle" class="text-sm font-extrabold text-brand-900 dark:text-sky-400"><span>محوّل العملات والذهب</span></h2>
+            <div class="inline-flex bg-slate-200/80 dark:bg-slate-900 rounded-xl p-0.5 text-xs font-bold">
+              <button id="convSellBtn" onclick="setConverterMode('sell')" class="px-3 py-1 rounded-lg bg-brand-700 text-white">مبيع</button>
+              <button id="convBuyBtn" onclick="setConverterMode('buy')" class="px-3 py-1 rounded-lg text-slate-600 dark:text-slate-300">شراء</button>
+            </div>
+          </div>
+          <select id="convItemSelect" onchange="updateConverter()" class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-sm font-semibold"></select>
+          <div class="flex gap-2">
+            <input id="convAmountInput" type="number" inputmode="decimal" value="100" oninput="updateConverter()" class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl px-3.5 py-2.5 text-base font-bold ltr-num" />
+            <button onclick="swapConverterDirection()" class="px-3.5 py-2 rounded-2xl bg-brand-100 dark:bg-brand-900/50 text-brand-800 dark:text-sky-300 font-bold">⇄</button>
+          </div>
+          <div class="bg-white dark:bg-slate-900 rounded-2xl p-3.5 border border-brand-200 dark:border-slate-700 text-center">
+            <p id="convDirectionText" class="text-[11px] font-semibold text-slate-500 mb-1">من USD إلى SYP</p>
+            <p id="convResultValue" class="text-2xl font-extrabold text-brand-800 dark:text-sky-400 ltr-num">0</p>
+            <p id="convRateUsedText" class="text-[11px] text-slate-400 mt-1 ltr-num"></p>
+          </div>
+        </div>
+
+        <div class="bg-slate-50 dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-4 flex items-center justify-between gap-3">
+          <div>
+            <h3 id="notifTitle" class="text-sm font-bold">إشعارات تحديث الأسعار</h3>
+            <p id="notifSubtitle" class="text-[11px] text-slate-500">استلام تنبيه فوري عند كل تعديل</p>
+          </div>
+          <input id="notifToggle" type="checkbox" checked onchange="toggleNotifications()" class="w-5 h-5 accent-brand-700" />
+        </div>
+
+        <div class="space-y-2.5">
+          <p id="infoMenuHeading" class="text-xs font-extrabold text-slate-500 px-2"><span>قائمة المعلومات والشفافية</span></p>
+          <div class="bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3.5">
+            <button type="button" onclick="toggleAccordion('disclaimerPanel', 'disclaimerChevron')" class="w-full flex items-center justify-between font-bold text-sm">
+              <span id="disclaimerHeading">إخلاء المسؤولية ومصدر البيانات</span>
+              <span id="disclaimerChevron">⌄</span>
+            </button>
+            <div id="disclaimerPanel" class="mt-2 pt-2 border-t text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+              <div id="disclaimerBody"></div>
+            </div>
+          </div>
+          <div class="bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700/80 rounded-2xl p-3.5">
+            <button type="button" onclick="toggleAccordion('privacyPanel', 'privacyChevron')" class="w-full flex items-center justify-between font-bold text-sm">
+              <span id="privacyHeading">سياسة الخصوصية</span>
+              <span id="privacyChevron">⌄</span>
+            </button>
+            <div id="privacyPanel" class="hidden mt-2 pt-2 border-t text-xs text-slate-600 dark:text-slate-300 space-y-1.5">
+              <div id="privacyBody"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-3 pb-2 text-center select-none">
+          <p class="text-xs font-bold text-slate-400">ليرتنا لايف | Liratna Live</p>
+          <p id="appVersionTrigger" class="text-[11px] text-slate-400 ltr-num mt-0.5 inline-block px-3 py-1">v1.0.0</p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Bottom Nav -->
+    <nav class="shrink-0 z-30 bg-slate-50/95 dark:bg-slate-900/95 border-t border-slate-200/80 dark:border-slate-800 px-3 pt-2 pb-2">
+      <div class="grid grid-cols-3 gap-1">
+        <button id="navBtnRates" onclick="switchTab('rates')" class="flex flex-col items-center gap-1 py-1 text-brand-800 dark:text-sky-300 font-extrabold text-[11px]">
+          <span id="navPillRates" class="px-4 py-1 rounded-full bg-brand-100 dark:bg-brand-900/70">💱</span>
+          <span id="navRatesText">الأسعار</span>
+        </button>
+        <button id="navBtnGold" onclick="switchTab('gold')" class="flex flex-col items-center gap-1 py-1 text-slate-500 text-[11px] font-bold">
+          <span id="navPillGold" class="px-4 py-1 rounded-full">🥇</span>
+          <span id="navGoldText">الذهب</span>
+        </button>
+        <button id="navBtnTools" onclick="switchTab('tools')" class="flex flex-col items-center gap-1 py-1 text-slate-500 text-[11px] font-bold">
+          <span id="navPillTools" class="px-4 py-1 rounded-full">⚙️</span>
+          <span id="navToolsText">المحوّل والمعلومات</span>
+        </button>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Modals -->
+  <div id="logoModal" onclick="closeLogoModal()" class="fixed inset-0 z-[60] hidden bg-slate-950/80 flex items-center justify-center p-6">
+    <div onclick="event.stopPropagation()" class="bg-white dark:bg-slate-900 w-full max-w-xs rounded-[32px] p-6 text-center">
+      <div class="w-32 h-32 mx-auto rounded-3xl bg-gradient-to-br from-brand-600 to-brand-950 flex items-center justify-center text-white text-3xl font-bold">ليرتنا</div>
+      <h3 class="mt-4 text-xl font-extrabold text-brand-900 dark:text-sky-400">ليرتنا لايف</h3>
+      <p class="text-xs text-slate-500">مؤشر أسعار الصرف والذهب — معلوماتي وإرشادي</p>
+    </div>
+  </div>
+
+  <div id="historyModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-enter bg-white dark:bg-slate-900 w-full max-w-[400px] rounded-t-3xl sm:rounded-3xl p-4 space-y-3 max-h-[82vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b pb-2">
+        <div><h3 id="histModalTitle" class="text-base font-extrabold">--</h3><p id="histModalSubtitle" class="text-[11px] text-slate-500">--</p></div>
+        <button onclick="closeHistoryModal()" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800">✕</button>
+      </div>
+      <div id="histSparklineContainer" class="h-20 w-full"></div>
+      <div id="histListContainer" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 space-y-3">
+      <div class="flex items-center justify-between"><h3 id="adminLoginTitle" class="font-extrabold">دخول الإدارة</h3><button onclick="closeAdminLogin()">✕</button></div>
+      <form onsubmit="handleAdminLogin(event)" class="space-y-3">
+        <input id="adminUserInput" type="text" placeholder="admin" required class="w-full bg-slate-50 dark:bg-slate-800 border rounded-2xl px-3.5 py-2.5 text-sm ltr-num" />
+        <input id="adminPassInput" type="password" placeholder="1234" required class="w-full bg-slate-50 dark:bg-slate-800 border rounded-2xl px-3.5 py-2.5 text-sm ltr-num" />
+        <p id="adminLoginError" class="hidden text-xs text-red-500"></p>
+        <button type="submit" class="w-full bg-brand-700 text-white font-bold py-3 rounded-2xl">دخول</button>
+      </form>
+    </div>
+  </div>
+
+  <div id="adminPanelModal" class="fixed inset-0 z-50 hidden bg-slate-950/75 flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 w-full max-w-md rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col">
+      <div class="px-5 py-4 border-b flex items-center justify-between"><h3 class="font-extrabold text-brand-800 dark:text-sky-400">لوحة تحكم الأدمن</h3><button onclick="closeAdminPanel()">✕</button></div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="bg-amber-50 dark:bg-amber-950/40 p-3 rounded-2xl space-y-2">
+          <label class="flex items-center justify-between text-xs font-bold"><span>شريط الإعلانات</span><input id="adminAdEnabled" type="checkbox" /></label>
+          <input id="adminAdTextInput" type="text" class="w-full bg-white dark:bg-slate-900 border rounded-xl px-3 py-2 text-xs" />
+        </div>
+        <div class="bg-blue-50 dark:bg-slate-800 p-3 rounded-2xl flex gap-2">
+          <input id="adminGlobalOunceInput" type="number" step="any" value="2650" class="flex-1 bg-white dark:bg-slate-900 border rounded-xl px-2.5 py-2 text-xs ltr-num" />
+          <button type="button" onclick="calculateGoldFromGlobal()" class="bg-amber-500 text-white font-bold text-xs px-3 rounded-xl">احسب الذهب</button>
+        </div>
+        <div id="adminEditorRows" class="space-y-2"></div>
+        <div class="bg-slate-50 dark:bg-slate-800 p-3 rounded-2xl"><h4 class="text-xs font-bold mb-1">السجل الاحتياطي</h4><div id="adminBackupLog" class="text-[11px] space-y-1 max-h-28 overflow-y-auto"></div></div>
+      </div>
+      <div class="p-4 border-t flex gap-2">
+        <button onclick="saveAdminPrices()" class="flex-1 bg-brand-700 text-white font-bold py-3 rounded-2xl">حفظ ونشر</button>
+        <button onclick="resetDemoData()" class="px-4 bg-slate-200 dark:bg-slate-800 font-bold text-xs rounded-2xl">ضبط</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'liratna_live_state_v1';
+    const i18n = {
+      ar: {
+        appName: 'ليرتنا لايف', appSubtitle: 'مؤشر الصرف والذهب', langBtn: 'EN', lastUpdate: 'آخر تحديث',
+        shortDisclaimer: 'أسعار معلوماتية وإرشادية فقط — مستقلة وغير رسمية.', share: 'مشاركة',
+        pairLabel: 'مقابل الليرة السورية (SYP)', offlineSim: 'محاكاة بدون نت',
+        offlineBanner: 'عرض غير متصل — آخر أسعار محفوظة محلياً', currenciesHeading: 'العملات الأجنبية',
+        buySellHint: 'شراء / مبيع (SYP)', goldHeading: 'أسعار الذهب', goldHint: 'اضغط لعرض سجل 24 ساعة',
+        buy: 'شراء', sell: 'مبيع', fromText: 'من', toText: 'إلى', rateUsed: 'السعر المستخدم',
+        adminInvalid: 'بيانات الدخول غير صحيحة.', toastUpdateTitle: 'تحديث جديد — ليرتنا لايف',
+        toastUpdateMsg: 'تم تحديث نشرة أسعار الصرف والذهب الآن.', toastRefreshed: 'تم تحديث البيانات بنجاح.',
+        toastOfflineRefresh: 'أنت في وضع عدم الاتصال.', toastShareCopied: 'تم نسخ النشرة وفتح واتساب.',
+        disclaimerHtml: '<p>أسعار معلوماتية وإرشادية فقط — مستقلة وغير رسمية.</p>',
+        privacyHtml: '<p>لا يطلب التطبيق إنشاء حسابات أو بيانات شخصية حساسة.</p>'
+      },
+      en: {
+        appName: 'Liratna Live', appSubtitle: 'FX & Gold Monitor', langBtn: 'عربي', lastUpdate: 'Last Update',
+        shortDisclaimer: 'Informational & indicative rates only.', share: 'Share',
+        pairLabel: 'Against Syrian Pound (SYP)', offlineSim: 'Simulate Offline',
+        offlineBanner: 'Offline mode — showing cached rates', currenciesHeading: 'Foreign Currencies',
+        buySellHint: 'Buy / Sell (SYP)', goldHeading: 'Gold Prices', goldHint: 'Tap for 24h history',
+        buy: 'Buy', sell: 'Sell', fromText: 'From', toText: 'To', rateUsed: 'Rate used',
+        adminInvalid: 'Invalid credentials.', toastUpdateTitle: 'New Update — Liratna Live',
+        toastUpdateMsg: 'Rates updated now.', toastRefreshed: 'Data refreshed.',
+        toastOfflineRefresh: 'You are offline.', toastShareCopied: 'Copied & opened WhatsApp.',
+        disclaimerHtml: '<p>Informational & indicative rates only.</p>',
+        privacyHtml: '<p>No personal data required.</p>'
+      }
+    };
+
+    function formatNow() {
+      const d = new Date(), p = n => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${p(d.getMonth()+1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
+    }
+    function fmtNum(n) { return Number(n || 0).toLocaleString('en-US', { maximumFractionDigits: 2 }); }
+
+    function createDefaultData() {
+      const now = formatNow(), t = now.slice(-5);
+      return {
+        lastUpdated: now, announcementEnabled: true,
+        announcementText: 'أهلاً بكم في ليرتنا لايف — تُحدَّث أسعار الصرف والذهب لحظياً.',
+        appDownloadUrl: window.location.href, backupLog: [],
+        items: [
+          { id: 'USD', type: 'currency', code: 'USD', flag: '🇺🇸', nameAr: 'دولار أمريكي', nameEn: 'US Dollar', buy: 11850, sell: 11950, prevSell: 11900, history: [{ time: '09:00', buy: 11780, sell: 11880 }, { time: t, buy: 11850, sell: 11950 }] },
+          { id: 'EUR', type: 'currency', code: 'EUR', flag: '🇪🇺', nameAr: 'يورو', nameEn: 'Euro', buy: 12720, sell: 12840, prevSell: 12890, history: [{ time: '09:00', buy: 12790, sell: 12910 }, { time: t, buy: 12720, sell: 12840 }] },
+          { id: 'TRY', type: 'currency', code: 'TRY', flag: '🇹🇷', nameAr: 'ليرة تركية', nameEn: 'Turkish Lira', buy: 332, sell: 338, prevSell: 338, history: [{ time: '09:00', buy: 330, sell: 336 }, { time: t, buy: 332, sell: 338 }] },
+          { id: 'SAR', type: 'currency', code: 'SAR', flag: '🇸🇦', nameAr: 'ريال سعودي', nameEn: 'Saudi Riyal', buy: 3155, sell: 3185, prevSell: 3170, history: [{ time: '09:00', buy: 3130, sell: 3160 }, { time: t, buy: 3155, sell: 3185 }] },
+          { id: 'GOLD21', type: 'gold', code: '21K', flag: '🥇', nameAr: 'غرام الذهب عيار 21', nameEn: '21K Gold Gram', buy: 912000, sell: 922000, prevSell: 915000, history: [{ time: '09:00', buy: 902000, sell: 912000 }, { time: t, buy: 912000, sell: 922000 }] },
+          { id: 'GOLD18', type: 'gold', code: '18K', flag: '✨', nameAr: 'غرام الذهب عيار 18', nameEn: '18K Gold Gram', buy: 781000, sell: 790000, prevSell: 784000, history: [{ time: '09:00', buy: 772000, sell: 781000 }, { time: t, buy: 781000, sell: 790000 }] },
+          { id: 'OUNCE', type: 'gold', code: 'XAU', flag: '🪙', nameAr: 'أونصة الذهب', nameEn: 'Gold Ounce', buy: 31250000, sell: 31450000, prevSell: 31600000, history: [{ time: '09:00', buy: 31450000, sell: 31650000 }, { time: t, buy: 31250000, sell: 31450000 }] }
+        ]
+      };
+    }
+
+    let lang = localStorage.getItem('liratna_lang') || 'ar';
+    let theme = localStorage.getItem('liratna_theme') || 'light';
+    let notificationsEnabled = localStorage.getItem('liratna_notif') !== 'false';
+    let convMode = 'sell', convToSYP = true, toastTimer = null;
+    let appData = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || createDefaultData(); } catch(e) { return createDefaultData(); } })();
+
+    function persistData() { try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appData)); } catch(e) {} }
+    function applyTheme() { document.documentElement.classList.toggle('dark', theme === 'dark'); localStorage.setItem('liratna_theme', theme); }
+    function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); }
+    function toggleLanguage() { lang = lang === 'ar' ? 'en' : 'ar'; applyLanguage(); }
+
+    function applyLanguage() {
+      const t = i18n[lang];
+      document.documentElement.lang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      localStorage.setItem('liratna_lang', lang);
+      document.getElementById('appNameTitle').textContent = t.appName;
+      document.getElementById('appSubtitle').textContent = t.appSubtitle;
+      document.getElementById('langToggleBtn').textContent = t.langBtn;
+      document.getElementById('lastUpdateLabel').textContent = t.lastUpdate;
+      document.getElementById('shortDisclaimerBanner').textContent = t.shortDisclaimer;
+      document.getElementById('shareBtnText').textContent = t.share;
+      document.getElementById('pairLabel').textContent = t.pairLabel;
+      document.getElementById('offlineSimLabel').textContent = t.offlineSim;
+      document.getElementById('offlineBannerText').textContent = t.offlineBanner;
+      document.getElementById('disclaimerBody').innerHTML = t.disclaimerHtml;
+      document.getElementById('privacyBody').innerHTML = t.privacyHtml;
+      renderAllRates(); renderAnnouncement(); updateStatusBarClock(); populateConverterSelect(); updateConverter();
+    }
+
+    function switchTab(tab) {
+      ['rates', 'gold', 'tools'].forEach(k => {
+        document.getElementById('tab' + k.charAt(0).toUpperCase() + k.slice(1)).classList.toggle('hidden', k !== tab);
+      });
+    }
+
+    function updateStatusBarClock() {
+      const n = new Date(), p = x => String(x).padStart(2, '0');
+      document.getElementById('statusBarClock').textContent = `${p(n.getHours())}:${p(n.getMinutes())}`;
+      document.getElementById('liveTimeText').textContent = `${p(n.getHours())}:${p(n.getMinutes())}:${p(n.getSeconds())}`;
+      document.getElementById('liveDayDateText').textContent = n.toLocaleDateString(lang === 'ar' ? 'ar-SY-u-nu-latn' : 'en-US', { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' });
+    }
+
+    function renderAnnouncement() {
+      const bar = document.getElementById('announcementBar'), el = document.getElementById('announcementText');
+      if (appData.announcementEnabled && appData.announcementText) { el.textContent = appData.announcementText; bar.classList.remove('hidden'); }
+      else bar.classList.add('hidden');
+    }
+
+    function toggleAccordion(p, c) { document.getElementById(p).classList.toggle('hidden'); }
+
+    function renderAllRates() {
+      const t = i18n[lang];
+      document.getElementById('globalTimestamp').textContent = appData.lastUpdated;
+      const cl = document.getElementById('currenciesList'), gl = document.getElementById('goldList');
+      cl.innerHTML = ''; gl.innerHTML = '';
+      appData.items.forEach(item => {
+        const pct = item.prevSell ? ((item.sell - item.prevSell) / item.prevSell) * 100 : 0;
+        const btn = document.createElement('button');
+        btn.className = 'w-full text-start bg-white dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 shadow-sm flex items-center justify-between';
+        btn.onclick = () => openHistoryModal(item.id);
+        btn.innerHTML = `
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">${item.flag}</span>
+            <div>
+              <p class="text-sm font-bold">${lang === 'ar' ? item.nameAr : item.nameEn}</p>
+              <span class="text-[10px] font-bold ltr-num ${pct >= 0 ? 'text-emerald-600' : 'text-red-500'}">${pct >= 0 ? '▲' : '▼'} ${Math.abs(pct).toFixed(2)}%</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-center"><p class="text-[10px] text-slate-400">${t.buy}</p><p class="text-sm font-extrabold ltr-num">${fmtNum(item.buy)}</p></div>
+            <div class="text-center"><p class="text-[10px] text-brand-600">${t.sell}</p><p class="text-sm font-extrabold text-brand-800 dark:text-sky-400 ltr-num">${fmtNum(item.sell)}</p></div>
+          </div>`;
+        (item.type === 'gold' ? gl : cl).appendChild(btn);
+      });
+    }
+
+    function openHistoryModal(id) {
+      const item = appData.items.find(x => x.id === id); if (!item) return;
+      document.getElementById('histModalTitle').textContent = `${item.flag} ${lang === 'ar' ? item.nameAr : item.nameEn}`;
+      document.getElementById('histListContainer').innerHTML = [...(item.history||[])].reverse().map(h =>
+        `<div class="flex justify-between bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl text-xs"><span class="ltr-num">${h.time}</span><span class="ltr-num font-bold">${fmtNum(h.buy)} / ${fmtNum(h.sell)}</span></div>`
+      ).join('');
+      document.getElementById('historyModal').classList.remove('hidden');
+    }
+    function closeHistoryModal() { document.getElementById('historyModal').classList.add('hidden'); }
+    function openLogoModal() { document.getElementById('logoModal').classList.remove('hidden'); }
+    function closeLogoModal() { document.getElementById('logoModal').classList.add('hidden'); }
+
+    function populateConverterSelect() {
+      const s = document.getElementById('convItemSelect'), prev = s.value || 'USD';
+      s.innerHTML = appData.items.map(i => `<option value="${i.id}">${i.flag} ${lang === 'ar' ? i.nameAr : i.nameEn}</option>`).join('');
+      s.value = prev;
+    }
+    function setConverterMode(m) { convMode = m; updateConverter(); }
+    function swapConverterDirection() { convToSYP = !convToSYP; updateConverter(); }
+    function updateConverter() {
+      const item = appData.items.find(x => x.id === document.getElementById('convItemSelect').value);
+      const amt = parseFloat(document.getElementById('convAmountInput').value) || 0; if (!item) return;
+      const rate = convMode === 'sell' ? item.sell : item.buy;
+      const res = convToSYP ? amt * rate : (rate > 0 ? amt / rate : 0);
+      document.getElementById('convDirectionText').textContent = convToSYP ? `${i18n[lang].fromText} ${item.code} ${i18n[lang].toText} SYP` : `${i18n[lang].fromText} SYP ${i18n[lang].toText} ${item.code}`;
+      document.getElementById('convResultValue').textContent = convToSYP ? `${fmtNum(res)} SYP` : `${fmtNum(res)} ${item.code}`;
+      document.getElementById('convRateUsedText').textContent = `1 ${item.code} = ${fmtNum(rate)} SYP`;
+    }
+
+    function toggleNotifications() { notificationsEnabled = document.getElementById('notifToggle').checked; localStorage.setItem('liratna_notif', String(notificationsEnabled)); }
+    function toggleOfflineSimulation() { document.getElementById('offlineBanner').classList.toggle('hidden', !document.getElementById('offlineSimToggle').checked); }
+    function showToast(title, msg) {
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastMessage').textContent = msg;
+      document.getElementById('toastBanner').classList.remove('hidden');
+      clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000);
+    }
+    function hideToast() { document.getElementById('toastBanner').classList.add('hidden'); }
+    function refreshRates() {
+      const ic = document.getElementById('refreshIcon'); ic.classList.add('animate-spin');
+      setTimeout(() => { ic.classList.remove('animate-spin'); showToast(i18n[lang].appName, i18n[lang].toastRefreshed); }, 600);
+    }
+    function shareOnWhatsApp() {
+      const text = `📊 نشرة ليرتنا لايف (${appData.lastUpdated})\n` + appData.items.map(i => `${i.flag} ${i.nameAr}: ${fmtNum(i.buy)} / ${fmtNum(i.sell)}`).join('\n');
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
+    }
+
+    // Hidden Admin Gesture (5 taps on version)
+    let taps = 0, tapT = null;
+    document.getElementById('appVersionTrigger').addEventListener('click', () => {
+      taps++; clearTimeout(tapT); tapT = setTimeout(() => taps = 0, 1500);
+      if (taps >= 5) { taps = 0; document.getElementById('adminLoginModal').classList.remove('hidden'); }
+    });
+    function closeAdminLogin() { document.getElementById('adminLoginModal').classList.add('hidden'); }
+    function handleAdminLogin(e) {
+      e.preventDefault();
+      if (document.getElementById('adminUserInput').value === 'admin' && document.getElementById('adminPassInput').value === '1234') {
+        closeAdminLogin(); openAdminPanel();
+      } else {
+        const er = document.getElementById('adminLoginError'); er.textContent = i18n[lang].adminInvalid; er.classList.remove('hidden');
+      }
+    }
+    function openAdminPanel() {
+      document.getElementById('adminAdEnabled').checked = appData.announcementEnabled;
+      document.getElementById('adminAdTextInput').value = appData.announcementText;
+      document.getElementById('adminEditorRows').innerHTML = appData.items.map(i =>
+        `<div class="bg-slate-50 dark:bg-slate-800 p-2.5 rounded-xl flex items-center gap-2"><span class="text-xs font-bold flex-1">${i.flag} ${i.code}</span>
+         <input data-id="${i.id}" data-field="buy" type="number" value="${i.buy}" class="w-24 border rounded-lg px-2 py-1 text-xs ltr-num dark:bg-slate-900" />
+         <input data-id="${i.id}" data-field="sell" type="number" value="${i.sell}" class="w-24 border rounded-lg px-2 py-1 text-xs ltr-num dark:bg-slate-900" /></div>`
+      ).join('');
+      document.getElementById('adminPanelModal').classList.remove('hidden');
+    }
+    function closeAdminPanel() { document.getElementById('adminPanelModal').classList.add('hidden'); }
+    function calculateGoldFromGlobal() {
+      const oz = parseFloat(document.getElementById('adminGlobalOunceInput').value);
+      const uB = parseFloat(document.querySelector('input[data-id="USD"][data-field="buy"]').value);
+      const uS = parseFloat(document.querySelector('input[data-id="USD"][data-field="sell"]').value);
+      if (!oz || !uB || !uS) return;
+      const set = (id, f, v) => { const el = document.querySelector(`input[data-id="${id}"][data-field="${f}"]`); if (el) el.value = Math.round(v); };
+      set('GOLD21', 'buy', (oz/31.1035)*uB*(21/24)); set('GOLD21', 'sell', (oz/31.1035)*uS*(21/24));
+      set('GOLD18', 'buy', (oz/31.1035)*uB*(18/24)); set('GOLD18', 'sell', (oz/31.1035)*uS*(18/24));
+      set('OUNCE', 'buy', oz*uB); set('OUNCE', 'sell', oz*uS);
+    }
+    function saveAdminPrices() {
+      const now = formatNow();
+      appData.announcementEnabled = document.getElementById('adminAdEnabled').checked;
+      appData.announcementText = document.getElementById('adminAdTextInput').value;
+      appData.items.forEach(i => {
+        const nb = parseFloat(document.querySelector(`input[data-id="${i.id}"][data-field="buy"]`).value);
+        const ns = parseFloat(document.querySelector(`input[data-id="${i.id}"][data-field="sell"]`).value);
+        if (!isNaN(nb) && !isNaN(ns)) { i.prevSell = i.sell; i.buy = nb; i.sell = ns; i.history.push({ time: now.slice(-5), buy: nb, sell: ns }); }
+      });
+      appData.lastUpdated = now; persistData(); renderAllRates(); renderAnnouncement(); updateConverter(); closeAdminPanel();
+    }
+    function resetDemoData() { appData = createDefaultData(); persistData(); renderAllRates(); updateConverter(); openAdminPanel(); }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      applyTheme(); applyLanguage(); setInterval(updateStatusBarClock, 1000);
+      if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+    });
+  </script>
+</body>
+</html>
