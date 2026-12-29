@@ -84,7 +84,7 @@
 
       <!-- Tab: Rates (Clean Organized Home Screen) -->
       <section id="tabRates" class="space-y-4">
-        <!-- Hero Top Section (Clean Gradient Header replacing old top bars) -->
+        <!-- Hero Top Section -->
         <div class="bg-gradient-to-br from-brand-700 via-brand-800 to-brand-950 text-white rounded-b-[32px] px-5 pt-5 pb-6 shadow-xl">
           <div class="flex items-center justify-between gap-2 mb-5">
             <button type="button" onclick="openLogoModal()" class="flex items-center gap-3 text-start focus:outline-none active:scale-[0.98] transition">
@@ -97,7 +97,7 @@
               </div>
             </button>
             <div class="flex items-center gap-1.5">
-              <button id="refreshBtn" onclick="refreshRates()" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition active:scale-95" aria-label="Refresh rates">
+              <button id="refreshBtn" onclick="refreshRates(true)" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-white transition active:scale-95" aria-label="Refresh rates">
                 <svg id="refreshIcon" class="w-4 h-4 transition-transform duration-500" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
               </button>
               <button id="langToggleBtn" onclick="toggleLanguage()" class="px-2.5 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-[11px] font-bold text-white transition active:scale-95">EN</button>
@@ -174,12 +174,15 @@
           </div>
         </div>
 
-        <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-4 flex items-center justify-between gap-3">
-          <div>
-            <h3 id="notifTitle" class="text-sm font-bold">إشعارات تحديث الأسعار</h3>
-            <p id="notifSubtitle" class="text-[11px] text-slate-500">استلام تنبيه فوري عند كل تعديل</p>
+        <div class="bg-white dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/80 rounded-3xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-3">
+            <div>
+              <h3 id="notifTitle" class="text-sm font-bold">إشعارات تحديث الأسعار</h3>
+              <p id="notifStatusText" class="text-[11px] text-slate-500">استلام تنبيه فوري عند كل تعديل</p>
+            </div>
+            <input id="notifToggle" type="checkbox" checked onchange="toggleNotifications()" class="w-5 h-5 accent-brand-700" />
           </div>
-          <input id="notifToggle" type="checkbox" checked onchange="toggleNotifications()" class="w-5 h-5 accent-brand-700" />
+          <button type="button" onclick="testNotification()" class="w-full py-2 rounded-xl bg-brand-50 dark:bg-brand-900/40 text-brand-700 dark:text-sky-300 text-xs font-bold hover:bg-brand-100 transition">اختبار الإشعار</button>
         </div>
 
         <div class="space-y-2.5">
@@ -249,7 +252,7 @@
     </div>
   </div>
 
-  <!-- Admin Login (Completely Hidden - Accessible ONLY via ?admin=1) -->
+  <!-- Admin Login (Completely Hidden - Accessible ONLY via ?admin=1 or 5 taps on v1.0.0) -->
   <div id="adminLoginModal" class="fixed inset-0 z-50 hidden bg-slate-950/70 flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 w-full max-w-sm rounded-3xl p-5 space-y-3">
       <div class="flex items-center justify-between"><h3 id="adminLoginTitle" class="font-extrabold">دخول الإدارة</h3><button onclick="closeAdminLogin()">✕</button></div>
@@ -283,15 +286,23 @@
         </div>
         <div id="adminEditorRows" class="space-y-2"></div>
       </div>
-      <div class="p-4 border-t flex gap-2">
-        <button onclick="saveAdminPrices()" class="flex-1 bg-brand-700 text-white font-bold py-3 rounded-2xl">حفظ ونشر</button>
-        <button onclick="resetDemoData()" class="px-4 bg-slate-200 dark:bg-slate-800 font-bold text-xs rounded-2xl">ضبط</button>
+      <div class="p-4 border-t space-y-2">
+        <button onclick="copyRatesJsonForGitHub()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-2xl text-xs shadow">
+          📋 نسخ كود rates.json للنشر لكل المستخدمين على GitHub
+        </button>
+        <div class="flex gap-2">
+          <button onclick="saveAdminPrices()" class="flex-1 bg-brand-700 text-white font-bold py-3 rounded-2xl text-sm">حفظ على جهازي</button>
+          <button onclick="resetDemoData()" class="px-4 bg-slate-200 dark:bg-slate-800 font-bold text-xs rounded-2xl">ضبط</button>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const STORAGE_KEY = 'liratna_live_state_v1';
+    // Remote GitHub JSON URL so ALL users see the exact same updated rates
+    const REMOTE_RATES_URL = 'https://raw.githubusercontent.com/aalattar931-wq/liratna-live/main/rates.json';
+
     const i18n = {
       ar: {
         appName: 'ليرتنا لايف', appSubtitle: 'مؤشر الصرف والذهب', langBtn: 'EN', lastUpdate: 'آخر تحديث',
@@ -299,7 +310,7 @@
         offlineBanner: 'عرض غير متصل — آخر أسعار محفوظة محلياً', currenciesHeading: 'العملات الأجنبية',
         buySellHint: 'شراء / مبيع (SYP)', goldHeading: 'أسعار الذهب', goldHint: 'اضغط لعرض سجل 24 ساعة',
         buy: 'شراء', sell: 'مبيع', fromText: 'من', toText: 'إلى',
-        adminInvalid: 'بيانات الدخول غير صحيحة.', toastRefreshed: 'تم تحديث البيانات بنجاح.',
+        adminInvalid: 'بيانات الدخول غير صحيحة.', toastRefreshed: 'تم تحديث البيانات من الخادم بنجاح.',
         disclaimerHtml: `
           <div class="space-y-2 leading-relaxed">
             <p><strong class="text-slate-900 dark:text-slate-100">1. طبيعة المعلومات:</strong> جميع أسعار صرف العملات والذهب المعروضة في تطبيق <strong>«ليرتنا لايف»</strong> هي أسعار <strong>معلوماتية وإرشادية فقط</strong>، وتُجمع لأغراض الاطلاع العام ومقارنة السوق ولا تُعدّ تسعيراً رسمياً أو مُلزماً لأي جهة.</p>
@@ -325,7 +336,7 @@
         offlineBanner: 'Offline mode — showing cached rates', currenciesHeading: 'Foreign Currencies',
         buySellHint: 'Buy / Sell (SYP)', goldHeading: 'Gold Prices', goldHint: 'Tap for 24h history',
         buy: 'Buy', sell: 'Sell', fromText: 'From', toText: 'To',
-        adminInvalid: 'Invalid credentials.', toastRefreshed: 'Data refreshed.',
+        adminInvalid: 'Invalid credentials.', toastRefreshed: 'Data refreshed from server.',
         disclaimerHtml: `
           <div class="space-y-2 leading-relaxed">
             <p><strong class="text-slate-900 dark:text-slate-100">1. Nature of Information:</strong> All currency and gold rates shown in <strong>Liratna Live</strong> are strictly <strong>informational and indicative</strong>, compiled for general reference and market comparison only, and are not official or binding quotes.</p>
@@ -380,6 +391,57 @@
     function applyTheme() { document.documentElement.classList.toggle('dark', theme === 'dark'); localStorage.setItem('liratna_theme', theme); }
     function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); }
     function toggleLanguage() { lang = lang === 'ar' ? 'en' : 'ar'; applyLanguage(); }
+
+    // Fetch live shared rates from GitHub rates.json
+    async function fetchRemoteRates(showFeedback = false) {
+      const offlineEl = document.getElementById('offlineBannerText');
+      try {
+        const res = await fetch(`${REMOTE_RATES_URL}?t=${Date.now()}`, { cache: 'no-store' });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        const remote = await res.json();
+        let changed = false;
+
+        if (typeof remote.announcementEnabled === 'boolean') appData.announcementEnabled = remote.announcementEnabled;
+        if (typeof remote.announcementText === 'string') appData.announcementText = remote.announcementText;
+
+        if (Array.isArray(remote.items)) {
+          remote.items.forEach(rItem => {
+            const localItem = appData.items.find(x => x.id === rItem.id);
+            if (localItem) {
+              const nb = Number(rItem.buy), ns = Number(rItem.sell);
+              if (!isNaN(nb) && !isNaN(ns)) {
+                if (localItem.buy !== nb || localItem.sell !== ns) {
+                  localItem.prevSell = localItem.sell;
+                  localItem.buy = nb;
+                  localItem.sell = ns;
+                  const t = (remote.lastUpdated || formatNow()).slice(-5);
+                  localItem.history = localItem.history || [];
+                  localItem.history.push({ time: t, buy: nb, sell: ns });
+                  if (localItem.history.length > 20) localItem.history.shift();
+                  changed = true;
+                }
+              }
+            }
+          });
+        }
+        if (remote.lastUpdated) appData.lastUpdated = remote.lastUpdated;
+        persistData();
+        renderAllRates();
+        renderAnnouncement();
+        updateConverter();
+        if (offlineEl) offlineEl.classList.add('hidden');
+        if (showFeedback) {
+          showToast(i18n[lang].appName, i18n[lang].toastRefreshed);
+        } else if (changed) {
+          sendSystemNotification(i18n[lang].appName, lang === 'ar' ? 'تم تحديث أسعار الصرف والذهب!' : 'Exchange & gold rates updated!');
+        }
+      } catch (e) {
+        if (offlineEl) offlineEl.classList.remove('hidden');
+        if (showFeedback) {
+          showToast(i18n[lang].appName, i18n[lang].offlineBanner);
+        }
+      }
+    }
 
     function applyLanguage() {
       const t = i18n[lang];
@@ -589,9 +651,7 @@
 
     async function sendSystemNotification(title, body) {
       if (!notificationsEnabled) return;
-      // Always show in-app toast immediately
       showToast(title, body);
-      // Try native browser/mobile notification if permitted
       if ('Notification' in window && Notification.permission === 'granted') {
         try {
           if ('serviceWorker' in navigator) {
@@ -668,15 +728,13 @@
       document.getElementById('historyModal').classList.remove('hidden');
     }
     function closeHistoryModal() { document.getElementById('historyModal').classList.add('hidden'); }
-    function refreshRates() {
+    function refreshRates(fromButton = false) {
       const icon = document.getElementById('refreshIcon');
       if (icon) {
         icon.classList.add('rotate-180');
         setTimeout(() => icon.classList.remove('rotate-180'), 500);
       }
-      renderAllRates();
-      updateConverter();
-      showToast(i18n[lang].appName, i18n[lang].toastRefreshed);
+      fetchRemoteRates(fromButton);
     }
     function shareOnWhatsApp() {
       const t = i18n[lang];
@@ -686,7 +744,6 @@
       const text = `*${t.appName}* (${appData.lastUpdated})\n\n${lines}\n\n${t.shortDisclaimer}`;
       window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank');
     }
-    // Open admin login only via private URL parameter (?admin=1) OR 5 quick taps on version number (v1.0.0)
     let adminTapCount = 0;
     let adminTapTimer = null;
     function handleSecretAdminTap() {
@@ -769,6 +826,29 @@
       }
     }
 
+    function copyRatesJsonForGitHub() {
+      const payload = {
+        lastUpdated: formatNow(),
+        announcementEnabled: document.getElementById('adminAdEnabled').checked,
+        announcementText: document.getElementById('adminAdTextInput').value,
+        items: appData.items.map(i => ({
+          id: i.id,
+          buy: parseFloat(document.querySelector(`input[data-id="${i.id}"][data-field="buy"]`).value) || i.buy,
+          sell: parseFloat(document.querySelector(`input[data-id="${i.id}"][data-field="sell"]`).value) || i.sell
+        }))
+      };
+      const jsonStr = JSON.stringify(payload, null, 2);
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(jsonStr).then(() => {
+          showToast(i18n[lang].appName, 'تم نسخ rates.json! الصقه الآن في GitHub ليتحدث عند الجميع.');
+        }).catch(() => {
+          prompt('انسخ هذا الكود وضعه في ملف rates.json على GitHub:', jsonStr);
+        });
+      } else {
+        prompt('انسخ هذا الكود وضعه في ملف rates.json على GitHub:', jsonStr);
+      }
+    }
+
     function saveAdminPrices() {
       const now = formatNow();
       appData.announcementEnabled = document.getElementById('adminAdEnabled').checked;
@@ -779,7 +859,7 @@
         if (!isNaN(nb) && !isNaN(ns)) { i.prevSell = i.sell; i.buy = nb; i.sell = ns; i.history.push({ time: now.slice(-5), buy: nb, sell: ns }); }
       });
       appData.lastUpdated = now; persistData(); renderAllRates(); renderAnnouncement(); updateConverter(); closeAdminPanel();
-      sendSystemNotification(i18n[lang].appName, lang === 'ar' ? 'تم تحديث أسعار الصرف والذهب الآن!' : 'Exchange & gold rates have been updated!');
+      sendSystemNotification(i18n[lang].appName, lang === 'ar' ? 'تم الحفظ محلياً — لنشره للجميع استخدم زر نسخ rates.json.' : 'Saved locally — copy rates.json to publish to all users.');
     }
     function resetDemoData() { appData = createDefaultData(); persistData(); renderAllRates(); updateConverter(); openAdminPanel(); }
 
@@ -787,6 +867,8 @@
       applyTheme(); applyLanguage(); checkPrivateAdminUrl(); updateNotificationStatus();
       document.getElementById('notifToggle').checked = notificationsEnabled;
       if ('serviceWorker' in navigator) { navigator.serviceWorker.register('./sw.js').catch(() => {}); }
+      // Auto-sync shared rates from GitHub on load
+      fetchRemoteRates(false);
     });
   </script>
 </body>
