@@ -300,8 +300,8 @@
 
   <script>
     const STORAGE_KEY = 'liratna_live_state_v1';
-    // Remote GitHub JSON URL so ALL users see the exact same updated rates
-    const REMOTE_RATES_URL = 'https://raw.githubusercontent.com/aalattar931-wq/liratna-live/main/rates.json';
+    // Use same-origin rates.json on GitHub Pages for instant, CORS-free updates
+    const REMOTE_RATES_URL = 'https://aalattar931-wq.github.io/liratna-live/rates.json';
 
     const i18n = {
       ar: {
@@ -392,7 +392,7 @@
     function toggleTheme() { theme = theme === 'dark' ? 'light' : 'dark'; applyTheme(); }
     function toggleLanguage() { lang = lang === 'ar' ? 'en' : 'ar'; applyLanguage(); }
 
-    // Fetch live shared rates from GitHub rates.json
+    // Fetch live shared rates from GitHub Pages rates.json
     async function fetchRemoteRates(showFeedback = false) {
       const offlineEl = document.getElementById('offlineBannerText');
       try {
